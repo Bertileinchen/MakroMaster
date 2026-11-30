@@ -84,14 +84,17 @@ kbd{background:#2b3036;border:1px solid #3a4048;border-radius:3px;padding:0 4px;
     <div class="btns"><button id="btnDefaults">Standardwerte</button><button id="btnReset">Alles zurücksetzen</button></div>
     <div class="chk"><input type="checkbox" id="keepColor" checked><label for="keepColor">Farbe behalten (sonst Graustufen)</label></div>
     <div id="sliders" class="off">
+      <div class="sub" style="font-weight:400;color:var(--dim)">Grundkorrektur</div>
     <div class="row"><label>Beleuchtungsausgleich</label><input type="range" id="p_flat" min="0" max="100" step="1" value="0"><output></output></div>
     <div class="row"><label>Ausgleichsradius %</label><input type="range" id="p_flatR" min="2" max="40" step="1" value="8"><output></output></div>
     <div class="row"><label>Tonwertspreizung %</label><input type="range" id="p_st" min="0" max="100" step="1" value="0"><output></output></div>
     <div class="row"><label>Schwarzpunkt %</label><input type="range" id="p_lo" min="0" max="10" step="0.1" value="0.5"><output></output></div>
     <div class="row"><label>Weißpunkt %</label><input type="range" id="p_hi" min="0" max="10" step="0.1" value="0.5"><output></output></div>
-    <div class="row"><label>Gamma</label><input type="range" id="p_gamma" min="0.5" max="2" step="0.05" value="1"><output></output></div>
+      <div class="sub" style="font-weight:400;color:var(--dim)">Grenzen hervorheben (sparsam)</div>
     <div class="row"><label>Lokaler Kontrast</label><input type="range" id="p_cl" min="0" max="8" step="0.1" value="0"><output></output></div>
     <div class="row"><label>Kacheln</label><input type="range" id="p_tiles" min="2" max="16" step="1" value="6"><output></output></div>
+      <div class="sub" style="font-weight:400;color:var(--dim)">Feinschliff</div>
+    <div class="row"><label>Gamma</label><input type="range" id="p_gamma" min="0.5" max="2" step="0.05" value="1"><output></output></div>
     <div class="row"><label>Entrauschen</label><input type="range" id="p_dn" min="0" max="3" step="0.1" value="0"><output></output></div>
     <div class="row"><label>Schärfen</label><input type="range" id="p_sh" min="0" max="2" step="0.05" value="0"><output></output></div>
     <div class="row"><label>Schärferadius</label><input type="range" id="p_shR" min="0.5" max="6" step="0.1" value="2"><output></output></div>
