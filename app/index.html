@@ -80,7 +80,8 @@ kbd{background:#2b3036;border:1px solid #3a4048;border-radius:3px;padding:0 4px;
   <details open><summary>4 · Aufbereitung</summary>
     <label class="switch"><input type="checkbox" id="enhOn">Aufbereitung einschalten</label>
     <div class="state" id="stateInfo">Anzeige: Originalfoto (unbearbeitet).</div>
-    <div class="btns"><button id="btnAuto">Auto-Einstellung</button><button id="btnDefaults">Standardwerte</button><button id="btnReset">Alles zurücksetzen</button></div>
+    <div class="btns"><button id="btnAuto">Auto ab Original</button><button id="btnAutoCur">Auto auf aktuellem Ergebnis</button></div>
+    <div class="btns"><button id="btnDefaults">Standardwerte</button><button id="btnReset">Alles zurücksetzen</button></div>
     <div class="chk"><input type="checkbox" id="keepColor"><label for="keepColor">Farbe behalten (sonst Graustufen)</label></div>
     <div id="sliders" class="off">
     <div class="row"><label>Beleuchtungsausgleich</label><input type="range" id="p_flat" min="0" max="100" step="1" value="80"><output></output></div>
@@ -386,10 +387,10 @@ function setParams(p){for(const k in p){const el=$('p_'+k);if(!el)continue;el.va
 function updState(){
   const on=S.active,n=S.stages.length,el=$('stateInfo');
   el.classList.toggle('on',on);
-  el.textContent=!S.base?'':!on?'Anzeige: Originalfoto (unbearbeitet). Zum Bearbeiten „Aufbereitung einschalten“ oder „Auto-Einstellung“.'
+  el.textContent=!S.base?'':!on?'Anzeige: Originalfoto (unbearbeitet). Zum Bearbeiten „Aufbereitung einschalten“ oder „Auto ab Original“.'
     :n?`Anzeige: aufbereitet. Regler wirken auf Zwischenstand ${n} (fixiert).`:'Anzeige: aufbereitet. Regler wirken auf das Originalfoto.';
   $('enhOn').checked=on;$('sliders').classList.toggle('off',!on);
-  $('btnBake').disabled=!on;$('btnUnbake').disabled=!n;
+  $('btnBake').disabled=!on;$('btnAutoCur').disabled=!on;$('btnUnbake').disabled=!n;
   updMaskInfo();
 }
 function updMaskInfo(){
@@ -427,8 +428,12 @@ function scoreOf(u,w,h,inner,m){
   const [,p]=maskedPercentiles(D,inner,0,5);
   return p-0.9*(noise/n)-250*(clip/Math.max(nm,1));
 }
-async function autoTune(){
+async function autoTune(fromCurrent){
   if(!S.base){return;}
+  if(fromCurrent){
+    if(!S.active){toast('„Auto auf aktuellem Ergebnis“ braucht eine eingeschaltete Aufbereitung.');return;}
+    S.stages.push(params());recomputeSource();setParams(NEUTRAL);
+  }else{S.stages=[];S.srcGray=S.baseGray;}
   if(!S.maskSoft)toast('Tipp: Erst die Probe freistellen – dann optimiert Auto nur auf die Probe.');
   $('busy').style.display='block';$('busy').textContent='optimiere …';await new Promise(r=>setTimeout(r,20));
   const f=Math.max(1,Math.ceil(Math.max(S.W,S.H)/600)),sc=1/f;
@@ -436,9 +441,9 @@ async function autoTune(){
   let m=S.maskSoft?downsample(S.maskSoft,S.W,S.H,f).a:new Float32Array(w*h).fill(1);
   const bin=new Float32Array(w*h);for(let i=0;i<w*h;i++)bin[i]=m[i]>0.5?1:0;
   const er=blurF(bin,w,h,4),inner=new Uint8Array(w*h);for(let i=0;i<w*h;i++)inner[i]=er[i]>0.98?1:0;
-  const p=params();
+  const p=fromCurrent?Object.assign({},NEUTRAL):params();
   const evalP=q=>{const qq=Object.assign({},q,{dn:q.dn*sc,shR:Math.max(0.5,q.shR*sc)});return scoreOf(enhance(g.a,w,h,bin,qq),w,h,inner,bin);};
-  let best=Object.assign({},p,{lo:0.5,hi:0.5}),bs=evalP(best);
+  let best=fromCurrent?p:Object.assign({},p,{lo:0.5,hi:0.5}),bs=evalP(best);
   const stages=[
     [['flat',[0,40,70,100]],['flatR',[4,8,15,25]]],
     [['cl',[0,1,1.5,2,3,4]],['tiles',[4,6,8]]],
@@ -452,7 +457,7 @@ async function autoTune(){
   }
   for(const k of ['flat','flatR','lo','hi','gamma','cl','tiles','dn','sh','shR']){const el=$('p_'+k);el.value=best[k];el.nextElementSibling.textContent=el.value;}
   $('busy').textContent='rechnet …';
-  activate();process(true);toast('Auto-Einstellung übernommen – bei Bedarf von Hand nachregeln.');
+  activate();process(true);toast(fromCurrent?`Auto auf Zwischenstand ${S.stages.length} angewendet – „Lösen“ nimmt das zurück.`:'Auto ab Original angewendet – bei Bedarf von Hand nachregeln.');
 }
 
 /* ---------------- Ansicht ---------------- */
@@ -860,7 +865,7 @@ $('btnProjSave').onclick=saveProject;
 $('btnProjOpen').onclick=()=>$('projFile').click();
 $('projFile').onchange=e=>{if(e.target.files[0])loadProjectFile(e.target.files[0]);e.target.value='';};
 $('file').addEventListener('click',e=>{e.target.value='';});
-$('btnAuto').onclick=autoTune;
+$('btnAuto').onclick=()=>autoTune(false);$('btnAutoCur').onclick=()=>autoTune(true);
 $('btnReset').onclick=resetImage;
 $('enhOn').onchange=()=>{if(!S.base){$('enhOn').checked=false;return;}S.active=$('enhOn').checked;process(true);};
 $('keepColor').onchange=()=>process(true);

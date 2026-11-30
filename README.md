@@ -32,7 +32,9 @@ Voraussetzung: Windows 10/11 mit *Microsoft Edge WebView2 Runtime*
    Schließen wird der Hintergrund sofort abgesetzt (abgedunkelt, schwarz, grau,
    weiß oder gar nicht).
 4. **Aufbereitung** – ausgeschaltet zeigt das Programm das Originalfoto.
-   „Aufbereitung einschalten“ oder `Auto-Einstellung` aktiviert die Regler.
+   „Aufbereitung einschalten“ aktiviert die Regler. `Auto ab Original` sucht die
+   beste Einstellung vom unbearbeiteten Foto aus; `Auto auf aktuellem Ergebnis`
+   fixiert den aktuellen Stand und optimiert darauf weiter.
    „Farbe behalten“ belässt die Farben des Fotos, sonst Graustufen.
    Optional mehrstufig: „Zwischenstand fixieren“ macht das aktuelle Ergebnis zur
    neuen Ausgangsbasis, „Lösen“ nimmt das zurück. `Alles zurücksetzen` = Original.
