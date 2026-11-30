@@ -81,7 +81,7 @@ kbd{background:#2b3036;border:1px solid #3a4048;border-radius:3px;padding:0 4px;
     <label class="switch"><input type="checkbox" id="enhOn">Aufbereitung einschalten</label>
     <div class="state" id="stateInfo">Anzeige: Originalfoto (unbearbeitet).</div>
     <div class="btns"><button id="btnAuto">Auto ab Original</button><button id="btnAutoCur">Auto auf aktuellem Ergebnis</button></div>
-    <div class="btns"><button id="btnDefaults">Standardwerte</button><button id="btnReset">Alles zurücksetzen</button></div>
+    <div class="btns"><button id="btnDefaults" title="Nur die Regler auf neutral stellen – Schalter und fixierte Zwischenstände bleiben">Regler neutral</button><button id="btnReset" title="Aufbereitung aus, Zwischenstände verwerfen, Regler neutral – zurück zum Originalfoto">Alles zurücksetzen</button></div>
     <div class="chk"><input type="checkbox" id="keepColor" checked><label for="keepColor">Farbe behalten (sonst Graustufen)</label></div>
     <div id="sliders" class="off">
       <div class="sub" style="font-weight:400;color:var(--dim)">Grundkorrektur</div>
@@ -353,7 +353,9 @@ function process(now){
       const W=S.W,H=S.H,N=W*H,m=S.maskSoft,bin=binMask();
       const u=S.active?enhance(S.srcGray||S.baseGray,W,H,bin,params()):null;
       S.enhGray=u;
-      S.enh=(u||(m&&$('bgMode').value!=='none'))?compose(u):null;
+      const bgOn=!!(m&&$('bgMode').value!=='none');
+      S.enh=(u||bgOn)?compose(u):null;
+      S.origDisp=bgOn?(u?compose(null):S.enh):null; // Vergleichsansicht: freigestelltes Original
       const G=u?gradient(u,W,H):S.gradBase;S.gradFull=G;
       if(m){ // für Einzeichnungen: Rand der Freistellung ausblenden, damit Linien nicht an der Kontur kleben
         const er=blurF(bin,W,H,Math.max(3,Math.max(W,H)/350));S.grad=new Float32Array(N);
@@ -491,7 +493,7 @@ function draw(){
       ctx.strokeStyle='#4fb3ff';ctx.lineWidth=2/v.s;ctx.strokeRect(c.x,c.y,c.w,c.h);}
     updHint();return;
   }
-  ctx.drawImage(S.showOrig?S.base:(S.enh||S.base),0,0);
+  ctx.drawImage(S.showOrig?(S.origDisp||S.base):(S.enh||S.base),0,0);
   if(!S.showOrig&&$('showEdges').checked&&S.edgeCv)ctx.drawImage(S.edgeCv,0,0);
   if($('showClip').checked&&S.clipCv)ctx.drawImage(S.clipCv,0,0);
   // Maske
