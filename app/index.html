@@ -541,7 +541,7 @@ function drawAnn(c,a,u,sel,draft){
 }
 const fmt=x=>(Math.round(x*10)/10).toLocaleString('de-AT');
 function measText(a,L){const lab=a.label?a.label+' ':'';
-  if(a.manual)return `${lab}${a.manual}${/^[\d.,\s]+$/.test(a.manual)?' mm':''}*`;
+  if(a.manual)return `${lab}${a.manual}${/^[\d.,\s]+$/.test(a.manual)?' mm':''}`;
   return S.scale?`${lab}${fmt(L/S.scale)} mm`:`${lab}${Math.round(L)} px`;}
 
 /* ---------------- Werkzeuge ---------------- */
@@ -717,7 +717,7 @@ async function editAnn(a){
     const lab=await ask('Bezeichnung des Maßes (z. B. „a =“, leer = keine):',a.label||'');if(lab===null)return;
     const L=Math.hypot(a.pts[1].x-a.pts[0].x,a.pts[1].y-a.pts[0].y);
     const meas=S.scale?`${fmt(L/S.scale)} mm`:`${Math.round(L)} px (nicht kalibriert)`;
-    const v=await ask(`Wert manuell eintragen – leer lassen = aus dem Foto gemessen (${meas}). Manuelle Werte werden mit * gekennzeichnet.`,a.manual||'');if(v===null)return;
+    const v=await ask(`Am Prüfstück gemessenen Wert eintragen (in mm) – leer lassen = aus dem Foto gemessen (${meas}).`,a.manual||'');if(v===null)return;
     snapshot();a.label=lab.trim();a.manual=v.trim()||undefined;draw();
   }else if(a.type==='text'||a.type==='num'){
     const v=await ask(a.type==='num'?'Raupennummer:':'Text:',a.text);if(v===null||!v.trim())return;
@@ -790,8 +790,7 @@ function exportPNG(){
     ['Maßstab',S.scale?`${fmt(S.scale)} px/mm`:'nicht kalibriert']];
   const cols=3,rowsN=Math.ceil(fields.length/cols),cellH=fs*2.5;
   const rem=$('f_rem').value.trim();
-  const manTxt=S.ann.some(a=>a.type==='measure'&&a.manual)?'* Wert manuell eingetragen (nicht aus dem Foto gemessen).':'';
-  const noteTxt=withNote?buildNote():manTxt;
+  const noteTxt=withNote?buildNote():'';
   const titleH=withTitle?Math.round(rowsN*cellH+(rem?cellH*0.9:0)+pad):0;
   const noteH=noteTxt?Math.round(fs*1.9):0;
   const origH=withOrig?Math.round(H*0.5):0,origW=withOrig?Math.round(W*0.5):0;
@@ -824,8 +823,7 @@ function exportPNG(){
   const name=`Makro_${safeName()}.png`;
   c.toBlob(b=>saveBlob(b,name,'png'),'image/png');
 }
-function buildNote(){return buildNote0()+(S.ann.some(a=>a.type==='measure'&&a.manual)?' * Wert manuell eingetragen (nicht aus dem Foto gemessen).':'');}
-function buildNote0(){
+function buildNote(){
   const hasAnn=S.ann.some(a=>a.type!=='calib');
   const bgTxt=S.maskSoft&&$('bgMode').value!=='none'?' Hintergrund außerhalb der Probe abgesetzt.':'';
   if(!S.active)return 'Originalfoto ohne Bildbearbeitung (nur gedreht/zugeschnitten).'+bgTxt+(hasAnn?' Linien, Nummern und Maße nachträglich eingezeichnet.':'');
