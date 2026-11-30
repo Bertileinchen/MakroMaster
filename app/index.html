@@ -40,6 +40,12 @@ button:disabled{opacity:.45;cursor:default}
 #busy{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);padding:5px 10px;border-radius:5px;display:none}
 .chk{display:flex;gap:6px;align-items:center;margin:5px 0}
 .chk input{margin:0}
+#sliders.off{opacity:.4;pointer-events:none}
+.state{background:#15171a;border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:5px;padding:6px 8px;margin:6px 0;font-size:12.5px}
+.state.on{border-left-color:var(--acc)}
+.switch{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:600}
+.switch input{width:18px;height:18px;margin:0}
+.sub{font-weight:600;margin:10px 0 2px;color:var(--txt)}
 kbd{background:#2b3036;border:1px solid #3a4048;border-radius:3px;padding:0 4px;font-size:11px}
 </style>
 </head>
@@ -64,13 +70,19 @@ kbd{background:#2b3036;border:1px solid #3a4048;border-radius:3px;padding:0 4px;
 
   <details open><summary>3 · Probe freistellen</summary>
     <div class="btns"><button id="btnMask" data-mode="mask">Kontur setzen</button><button id="btnMaskClear">Kontur löschen</button></div>
+    <div class="state" id="maskInfo">Noch keine Kontur.</div>
     <div class="chk"><input type="checkbox" id="maskWire" checked><label for="maskWire">Kontur folgt Probenkante (Live-Wire)</label></div>
     <div class="chk"><input type="checkbox" id="maskSnap" checked><label for="maskSnap">Punkte an Kanten einrasten</label></div>
-    <div class="row"><label>Hintergrund</label><select id="bgMode"><option value="dim" selected>Original abgedunkelt</option><option value="black">Schwarz</option><option value="dark">Dunkelgrau</option><option value="white">Weiß</option></select></div>
-    <div class="note">Rund um die Probe klicken (4–10 Punkte reichen, an Ecken einen setzen) – dazwischen folgt die Kontur der Kante. Klick auf ersten Punkt oder <kbd>Enter</kbd> = schließen. Punkte ziehbar, Rechtsklick löscht Punkt, <kbd>⌫</kbd> letzten Punkt.</div>
+    <div class="row"><label>Hintergrund</label><select id="bgMode"><option value="dim" selected>Original abgedunkelt</option><option value="black">Schwarz</option><option value="dark">Dunkelgrau</option><option value="white">Weiß</option><option value="none">nicht absetzen</option></select></div>
+    <div class="note">Rund um die Probe klicken (an jeder Ecke ein Punkt) – dazwischen folgt die Kontur der Kante. Klick auf ersten Punkt oder <kbd>Enter</kbd> = schließen; der Hintergrund wird sofort abgesetzt. Punkte ziehbar, Rechtsklick löscht Punkt.</div>
   </details>
 
   <details open><summary>4 · Aufbereitung</summary>
+    <label class="switch"><input type="checkbox" id="enhOn">Aufbereitung einschalten</label>
+    <div class="state" id="stateInfo">Anzeige: Originalfoto (unbearbeitet).</div>
+    <div class="btns"><button id="btnAuto">Auto-Einstellung</button><button id="btnDefaults">Standardwerte</button><button id="btnReset">Alles zurücksetzen</button></div>
+    <div class="chk"><input type="checkbox" id="keepColor"><label for="keepColor">Farbe behalten (sonst Graustufen)</label></div>
+    <div id="sliders" class="off">
     <div class="row"><label>Beleuchtungsausgleich</label><input type="range" id="p_flat" min="0" max="100" step="1" value="80"><output></output></div>
     <div class="row"><label>Ausgleichsradius %</label><input type="range" id="p_flatR" min="2" max="40" step="1" value="8"><output></output></div>
     <div class="row"><label>Schwarzpunkt %</label><input type="range" id="p_lo" min="0" max="10" step="0.1" value="0.5"><output></output></div>
@@ -81,11 +93,11 @@ kbd{background:#2b3036;border:1px solid #3a4048;border-radius:3px;padding:0 4px;
     <div class="row"><label>Entrauschen</label><input type="range" id="p_dn" min="0" max="3" step="0.1" value="0.8"><output></output></div>
     <div class="row"><label>Schärfen</label><input type="range" id="p_sh" min="0" max="2" step="0.05" value="0.5"><output></output></div>
     <div class="row"><label>Schärferadius</label><input type="range" id="p_shR" min="0.5" max="6" step="0.1" value="2"><output></output></div>
-    <div class="btns"><button id="btnApply" class="on">Aufbereiten</button><button id="btnAuto">Auto</button><button id="btnReset">Reset</button></div>
-    <div class="note" id="stateInfo">Bild unverändert (Original).</div>
-    <div class="row"><label>Regler wirken auf</label><select id="srcMode"><option value="orig">Originalbild</option><option value="enh">verbessertes Bild</option></select></div>
-    <div class="note">„verbessertes Bild“: der aktuelle Stand wird übernommen, die Regler arbeiten darauf weiter (Regler starten neutral). Zurück auf „Originalbild“ stellt die vorherigen Einstellungen wieder her. <b>Reset</b> setzt das Bild komplett aufs Original zurück (Kontur und Einzeichnungen bleiben).</div>
-    <div class="btns"><button id="btnDefaults">Standardwerte</button><button id="btnCompare">Original zeigen (<kbd>O</kbd>)</button></div>
+    </div>
+    <div class="sub">Mehrstufig weiterarbeiten (optional)</div>
+    <div class="note">„Zwischenstand fixieren“ macht das aktuelle Ergebnis zur neuen Ausgangsbasis – die Regler starten neutral und wirken ab dann darauf. „Lösen“ macht das rückgängig.</div>
+    <div class="btns"><button id="btnBake">Zwischenstand fixieren</button><button id="btnUnbake">Letzten Zwischenstand lösen</button></div>
+    <div class="btns"><button id="btnCompare">Original zeigen (<kbd>O</kbd> halten)</button></div>
     <div class="chk"><input type="checkbox" id="showClip"><label for="showClip">Überbelichtete Stellen rot markieren</label></div>
     <div class="note">Überbelichtete Stellen (z. B. Spiegelung vom nassen Schliff) enthalten keine Information mehr – die kann keine Bearbeitung zurückholen, nur ein neues Foto.</div>
   </details>
@@ -287,8 +299,9 @@ function rebuildBase(){
   const d=b.getContext('2d').getImageData(0,0,c.w,c.h).data,N=c.w*c.h;
   S.baseGray=new Float32Array(N);S.baseClip=new Uint8Array(N);
   for(let i=0,j=0;i<N;i++,j+=4){S.baseGray[i]=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2];S.baseClip[i]=(d[j]>=250||d[j+1]>=250||d[j+2]>=250)?1:0;}
+  S.baseRGB=new Uint8ClampedArray(d);
   S.gradBase=gradient(S.baseGray,c.w,c.h);
-  S.active=false;S.stages=[];S.srcGray=S.baseGray;$('srcMode').value='orig';
+  S.active=false;S.stages=[];S.srcGray=S.baseGray;$('enhOn').checked=false;
   buildMask();process(true);
 }
 async function geometryChanged(){
@@ -310,6 +323,20 @@ function buildMask(){
 /* ---------------- Verarbeitung ---------------- */
 let procTimer=null;
 function params(){const p={};['flat','flatR','lo','hi','gamma','cl','tiles','dn','sh','shR'].forEach(k=>p[k]=parseFloat($('p_'+k).value));return p;}
+function compose(u){
+  // u: aufbereitete Helligkeit (oder null = Original). Ergebnis: Canvas inkl. Hintergrund-Absetzung
+  const W=S.W,H=S.H,N=W*H,m=S.maskSoft,src=S.baseRGB,mode=$('bgMode').value,color=$('keepColor').checked;
+  const bgv={black:10,dark:42,white:245}[mode],useBg=m&&mode!=='none';
+  const e=document.createElement('canvas');e.width=W;e.height=H;const ex=e.getContext('2d'),id=ex.createImageData(W,H),o=id.data;
+  for(let i=0,j=0;i<N;i++,j+=4){
+    const r0=src[j],g0=src[j+1],b0=src[j+2];let r=r0,g=g0,b=b0;
+    if(u){if(color){const d=u[i]-(0.299*r0+0.587*g0+0.114*b0);r=r0+d;g=g0+d;b=b0+d;}else r=g=b=u[i];}
+    if(useBg){const a=m[i];if(a<1){let br,bg,bb;if(mode==='dim'){br=r0*0.3;bg=g0*0.3;bb=b0*0.3;}else br=bg=bb=bgv;
+      r=r*a+br*(1-a);g=g*a+bg*(1-a);b=b*a+bb*(1-a);}}
+    o[j]=r;o[j+1]=g;o[j+2]=b;o[j+3]=255;
+  }
+  ex.putImageData(id,0,0);return e;
+}
 function process(now){
   clearTimeout(procTimer);
   const run=()=>{
@@ -317,30 +344,15 @@ function process(now){
     $('busy').style.display='block';
     setTimeout(()=>{
       const t0=performance.now();
-      const W=S.W,H=S.H,N=W*H,m=S.maskSoft,bin=m?new Float32Array(N):null;
-      if(m)for(let i=0;i<N;i++)bin[i]=m[i]>0.5?1:0;
-      if(!S.active){ // Bild unverändert lassen – nur Kantenkarte fürs Einzeichnen
-        S.enh=null;S.enhGray=null;
-        S.gradFull=S.gradBase;
-        if(m){const er=blurF(bin,W,H,Math.max(3,Math.max(W,H)/350));S.grad=new Float32Array(N);for(let i=0;i<N;i++)S.grad[i]=er[i]>0.97?S.gradBase[i]:0;}
-        else S.grad=S.gradBase;
-        buildOverlays();updState();$('busy').style.display='none';draw();S.lastMs=performance.now()-t0;return;
-      }
-      const u=enhance(S.srcGray||S.baseGray,W,H,bin,params());
+      const W=S.W,H=S.H,N=W*H,m=S.maskSoft,bin=binMask();
+      const u=S.active?enhance(S.srcGray||S.baseGray,W,H,bin,params()):null;
       S.enhGray=u;
-      const e=document.createElement('canvas');e.width=W;e.height=H;const ex=e.getContext('2d'),id=ex.createImageData(W,H),o=id.data;
-      const mode=$('bgMode').value,bgv={black:10,dark:42,white:245}[mode];
-      for(let i=0,j=0;i<N;i++,j+=4){
-        let v=u[i];
-        if(m){const a=m[i];const bg=mode==='dim'?S.baseGray[i]*0.3:bgv;v=v*a+bg*(1-a);}
-        o[j]=o[j+1]=o[j+2]=v;o[j+3]=255;
-      }
-      ex.putImageData(id,0,0);S.enh=e;
-      S.gradFull=gradient(u,W,H);
+      S.enh=(u||(m&&$('bgMode').value!=='none'))?compose(u):null;
+      const G=u?gradient(u,W,H):S.gradBase;S.gradFull=G;
       if(m){ // für Einzeichnungen: Rand der Freistellung ausblenden, damit Linien nicht an der Kontur kleben
         const er=blurF(bin,W,H,Math.max(3,Math.max(W,H)/350));S.grad=new Float32Array(N);
-        for(let i=0;i<N;i++)S.grad[i]=er[i]>0.97?S.gradFull[i]:0;
-      }else S.grad=S.gradFull;
+        for(let i=0;i<N;i++)S.grad[i]=er[i]>0.97?G[i]:0;
+      }else S.grad=G;
       buildOverlays();updState();
       $('busy').style.display='none';draw();
       S.lastMs=performance.now()-t0;
@@ -364,6 +376,7 @@ function buildOverlays(){
 /* ---------------- Bildzustand ---------------- */
 function binMask(){if(!S.maskSoft)return null;const N=S.W*S.H,b=new Float32Array(N);for(let i=0;i<N;i++)b[i]=S.maskSoft[i]>0.5?1:0;return b;}
 function recomputeSource(){
+  if(!S.stages.length){S.srcGray=S.baseGray;return;}
   let src=S.baseGray;const b=binMask();
   for(const st of S.stages)src=Float32Array.from(enhance(src,S.W,S.H,b,st));
   S.srcGray=src;
@@ -371,26 +384,34 @@ function recomputeSource(){
 const NEUTRAL={flat:0,flatR:8,lo:0,hi:0,gamma:1,cl:0,tiles:6,dn:0,sh:0,shR:2};
 function setParams(p){for(const k in p){const el=$('p_'+k);if(!el)continue;el.value=p[k];el.nextElementSibling.textContent=el.value;}}
 function updState(){
-  $('stateInfo').textContent=!S.base?'':!S.active?'Bild unverändert (Original).':S.stages.length?'Aufbereitet – Regler arbeiten auf dem verbesserten Bild.':'Aufbereitet – Regler arbeiten auf dem Originalbild.';
-  $('btnApply').classList.toggle('on',!S.active);
+  const on=S.active,n=S.stages.length,el=$('stateInfo');
+  el.classList.toggle('on',on);
+  el.textContent=!S.base?'':!on?'Anzeige: Originalfoto (unbearbeitet). Zum Bearbeiten „Aufbereitung einschalten“ oder „Auto-Einstellung“.'
+    :n?`Anzeige: aufbereitet. Regler wirken auf Zwischenstand ${n} (fixiert).`:'Anzeige: aufbereitet. Regler wirken auf das Originalfoto.';
+  $('enhOn').checked=on;$('sliders').classList.toggle('off',!on);
+  $('btnBake').disabled=!on;$('btnUnbake').disabled=!n;
+  updMaskInfo();
 }
-function activate(){if(!S.active){S.active=true;}}
-function setSrcMode(v){
-  if(!S.base)return;
-  if(v==='enh'){
-    if(!S.active){toast('Erst aufbereiten – dann kann darauf weitergearbeitet werden.');$('srcMode').value='orig';return;}
-    if(S.stages.length)return;
-    S.stages=[params()];recomputeSource();setParams(NEUTRAL);process(true);
-  }else{
-    if(!S.stages.length)return;
-    const first=S.stages[0];S.stages=[];S.srcGray=S.baseGray;setParams(first);process(true);
-  }
+function updMaskInfo(){
+  const el=$('maskInfo');el.classList.toggle('on',S.maskClosed);
+  el.textContent=S.maskClosed?'Probe freigestellt'+($('bgMode').value==='none'?' (Hintergrund nicht abgesetzt).':'.'):S.mask.length?'Kontur offen – Klick auf ersten Punkt oder Enter schließt.':'Noch keine Kontur.';
+}
+function activate(){S.active=true;}
+function bake(){
+  if(!S.active)return;
+  S.stages.push(params());recomputeSource();setParams(NEUTRAL);process(true);
+  toast(`Zwischenstand ${S.stages.length} fixiert – Regler wirken jetzt darauf.`);
+}
+function unbake(){
+  if(!S.stages.length)return;
+  const last=S.stages.pop();recomputeSource();setParams(last);process(true);
+  toast('Zwischenstand gelöst – vorherige Einstellungen wiederhergestellt.');
 }
 function resetImage(){
   if(!S.base)return;
-  S.active=false;S.stages=[];S.srcGray=S.baseGray;$('srcMode').value='orig';
+  S.active=false;S.stages=[];S.srcGray=S.baseGray;
   for(const k in DEF){$(k).value=DEF[k];$(k).nextElementSibling.textContent=DEF[k];}
-  process(true);toast('Bild auf Original zurückgesetzt.');
+  process(true);toast('Bild auf Original zurückgesetzt (Kontur und Einzeichnungen bleiben).');
 }
 
 /* ---------------- Auto-Optimierung ---------------- */
@@ -676,7 +697,7 @@ function closeMask(){
   if(k>0){const A=dp(P.slice(0,k+1),1.2),B=dp(P.slice(k).concat([P[0]]),1.2);S.mask=A.concat(B.slice(1,-1));}
   S.maskClosed=true;afterMaskEdit();
 }
-function afterMaskEdit(){if(S.stages.length)recomputeSource();if(S.maskClosed){buildMask();process(true);}else{if(S.maskSoft){S.maskSoft=null;process(true);}else draw();}}
+function afterMaskEdit(){updMaskInfo();if(S.stages.length)recomputeSource();if(S.maskClosed){buildMask();process(true);}else{if(S.maskSoft){S.maskSoft=null;process(true);}else draw();}}
 
 window.addEventListener('keydown',e=>{
   if(e.target.matches('input,select,textarea'))return;
@@ -709,9 +730,9 @@ $('btnCropOk').onclick=applyCrop;
 $('btnCropReset').onclick=async()=>{if(!S.base||!(await geometryChanged()))return;S.crop=null;S.cropDraft=null;rebuildBase();setMode('crop');};
 $('btnMaskClear').onclick=()=>{if(!S.mask.length)return;snapshot();S.mask=[];S.maskClosed=false;afterMaskEdit();};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(S.base)setMode(b.dataset.mode);});
-$('bgMode').onchange=()=>process(true);
+$('bgMode').onchange=()=>{updMaskInfo();process(true);};
 const DEF={};
-document.querySelectorAll('input[id^=p_]').forEach(inp=>{DEF[inp.id]=inp.value;const o=inp.nextElementSibling;const sh=()=>o.textContent=inp.value;sh();inp.oninput=()=>{sh();if(S.base){activate();process();}};});
+document.querySelectorAll('input[id^=p_]').forEach(inp=>{DEF[inp.id]=inp.value;const o=inp.nextElementSibling;const sh=()=>o.textContent=inp.value;sh();inp.oninput=()=>{sh();if(S.base&&S.active)process();};});
 $('btnDefaults').onclick=()=>{for(const k in DEF){$(k).value=DEF[k];$(k).nextElementSibling.textContent=DEF[k];}if(S.base){activate();process(true);}};
 const cmp=$('btnCompare');cmp.onpointerdown=()=>{S.showOrig=true;draw();};cmp.onpointerup=cmp.onpointerleave=()=>{if(S.showOrig){S.showOrig=false;draw();}};
 $('showEdges').onchange=draw;$('showClip').onchange=draw;
@@ -768,13 +789,14 @@ function exportPNG(){
 }
 function buildNote(){
   const hasAnn=S.ann.some(a=>a.type!=='calib');
-  if(!S.active)return 'Originalfoto ohne Bildbearbeitung (nur gedreht/zugeschnitten).'+(hasAnn?' Linien, Nummern und Maße nachträglich eingezeichnet.':'');
+  const bgTxt=S.maskSoft&&$('bgMode').value!=='none'?' Hintergrund außerhalb der Probe abgesetzt.':'';
+  if(!S.active)return 'Originalfoto ohne Bildbearbeitung (nur gedreht/zugeschnitten).'+bgTxt+(hasAnn?' Linien, Nummern und Maße nachträglich eingezeichnet.':'');
   const st=[];
   for(const p of S.stages.concat([params()])){
   const add=t=>{if(!st.includes(t))st.push(t);};
   if(p.flat>0)add('Beleuchtungsausgleich');add('Tonwertspreizung');if(p.gamma!==1)add('Gamma');
   if(p.cl>0)add('lokaler Kontrastausgleich (CLAHE)');if(p.dn>0)add('Rauschminderung');if(p.sh>0)add('Schärfung');}
-  if(S.maskSoft)st.push('Hintergrund abgesetzt');
+  if(!$('keepColor').checked)st.push('Graustufen');if(S.maskSoft&&$('bgMode').value!=='none')st.push('Hintergrund abgesetzt');
   return `Fotoaufbereitung: ${st.join(', ')} – global/lokal auf das Originalfoto angewendet, keine Bildinhalte hinzugefügt oder entfernt.`+(hasAnn?' Linien, Nummern und Maße nachträglich eingezeichnet.':'');
 }
 $('btnExport').onclick=exportPNG;
@@ -797,7 +819,7 @@ async function saveBlob(b,name,kind){
 }
 
 /* ---------------- Projekt ---------------- */
-const UI_IDS=['bgMode','lw','nextNum','measLabel','edgeT','liveWire','maskWire','maskSnap','showEdges','showClip',
+const UI_IDS=['bgMode','keepColor','lw','nextNum','measLabel','edgeT','liveWire','maskWire','maskSnap','showEdges','showClip',
   'f_nr','f_job','f_naht','f_gw','f_zw','f_etch','f_date','f_by','f_rem','exTitle','exOrig','exNote','exBar'];
 function projectData(){
   const ui={};UI_IDS.forEach(id=>{const el=$(id);ui[id]=el.type==='checkbox'?el.checked:el.value;});
@@ -828,8 +850,7 @@ function applyProject(d){
     rebuildRotated();rebuildBase();
     S.mask=d.mask||[];S.maskClosed=!!d.maskClosed;S.ann=d.ann||[];S.scale=d.scale||null;updCalib();
     buildMask();
-    S.stages=d.stages||[];S.active=!!d.active;$('srcMode').value=S.stages.length?'enh':'orig';
-    if(S.stages.length)recomputeSource();else S.srcGray=S.baseGray;
+    S.stages=d.stages||[];S.active=!!d.active;recomputeSource();
     if(d.params)setParams(d.params);
     S.hist=[];process(true);setMode('select');fit();
     toast('Projekt geladen: '+(d.image.name||''));
@@ -840,9 +861,10 @@ $('btnProjOpen').onclick=()=>$('projFile').click();
 $('projFile').onchange=e=>{if(e.target.files[0])loadProjectFile(e.target.files[0]);e.target.value='';};
 $('file').addEventListener('click',e=>{e.target.value='';});
 $('btnAuto').onclick=autoTune;
-$('btnApply').onclick=()=>{if(!S.base)return;activate();process(true);};
 $('btnReset').onclick=resetImage;
-$('srcMode').onchange=()=>setSrcMode($('srcMode').value);
+$('enhOn').onchange=()=>{if(!S.base){$('enhOn').checked=false;return;}S.active=$('enhOn').checked;process(true);};
+$('keepColor').onchange=()=>process(true);
+$('btnBake').onclick=bake;$('btnUnbake').onclick=unbake;
 
 const APP_VERSION='1.0.0';$('ver').textContent='v'+APP_VERSION;
 let DL=null;

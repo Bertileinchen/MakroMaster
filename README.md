@@ -28,11 +28,14 @@ Voraussetzung: Windows 10/11 mit *Microsoft Edge WebView2 Runtime*
    das ursprüngliche Foto kann also gelöscht werden.
 2. **Ausrichten & Zuschneiden** – Probe waagrecht drehen, Rechteck aufziehen.
 3. **Probe freistellen** – rund um die Probe klicken (an jeder Ecke ein Punkt);
-   dazwischen folgt die Kontur automatisch der Probenkante (Live-Wire).
-4. **Aufbereitung** – das Bild bleibt unverändert, bis `Aufbereiten`, `Auto`
-   oder ein Regler benutzt wird. `Auto` sucht die Einstellung, bei der Schmelz-
-   und Lagengrenzen am deutlichsten werden. „Regler wirken auf: verbessertes
-   Bild“ arbeitet auf dem aktuellen Stand weiter. `Reset` = zurück zum Original.
+   dazwischen folgt die Kontur automatisch der Probenkante (Live-Wire). Nach dem
+   Schließen wird der Hintergrund sofort abgesetzt (abgedunkelt, schwarz, grau,
+   weiß oder gar nicht).
+4. **Aufbereitung** – ausgeschaltet zeigt das Programm das Originalfoto.
+   „Aufbereitung einschalten“ oder `Auto-Einstellung` aktiviert die Regler.
+   „Farbe behalten“ belässt die Farben des Fotos, sonst Graustufen.
+   Optional mehrstufig: „Zwischenstand fixieren“ macht das aktuelle Ergebnis zur
+   neuen Ausgangsbasis, „Lösen“ nimmt das zurück. `Alles zurücksetzen` = Original.
 5. **Einzeichnen** – Schmelzlinie / Lagengrenze (folgt der Kante), Raupennummern,
    Maße, Text. `Kalibrieren`: zwei Punkte mit bekanntem Abstand (Maßband,
    Blechdicke) → Maße in mm und Maßstabsbalken.
