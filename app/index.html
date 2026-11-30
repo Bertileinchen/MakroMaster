@@ -82,17 +82,18 @@ kbd{background:#2b3036;border:1px solid #3a4048;border-radius:3px;padding:0 4px;
     <div class="state" id="stateInfo">Anzeige: Originalfoto (unbearbeitet).</div>
     <div class="btns"><button id="btnAuto">Auto ab Original</button><button id="btnAutoCur">Auto auf aktuellem Ergebnis</button></div>
     <div class="btns"><button id="btnDefaults">Standardwerte</button><button id="btnReset">Alles zurücksetzen</button></div>
-    <div class="chk"><input type="checkbox" id="keepColor"><label for="keepColor">Farbe behalten (sonst Graustufen)</label></div>
+    <div class="chk"><input type="checkbox" id="keepColor" checked><label for="keepColor">Farbe behalten (sonst Graustufen)</label></div>
     <div id="sliders" class="off">
-    <div class="row"><label>Beleuchtungsausgleich</label><input type="range" id="p_flat" min="0" max="100" step="1" value="80"><output></output></div>
+    <div class="row"><label>Beleuchtungsausgleich</label><input type="range" id="p_flat" min="0" max="100" step="1" value="0"><output></output></div>
     <div class="row"><label>Ausgleichsradius %</label><input type="range" id="p_flatR" min="2" max="40" step="1" value="8"><output></output></div>
+    <div class="row"><label>Tonwertspreizung %</label><input type="range" id="p_st" min="0" max="100" step="1" value="0"><output></output></div>
     <div class="row"><label>Schwarzpunkt %</label><input type="range" id="p_lo" min="0" max="10" step="0.1" value="0.5"><output></output></div>
     <div class="row"><label>Weißpunkt %</label><input type="range" id="p_hi" min="0" max="10" step="0.1" value="0.5"><output></output></div>
     <div class="row"><label>Gamma</label><input type="range" id="p_gamma" min="0.5" max="2" step="0.05" value="1"><output></output></div>
-    <div class="row"><label>Lokaler Kontrast</label><input type="range" id="p_cl" min="0" max="8" step="0.1" value="2"><output></output></div>
+    <div class="row"><label>Lokaler Kontrast</label><input type="range" id="p_cl" min="0" max="8" step="0.1" value="0"><output></output></div>
     <div class="row"><label>Kacheln</label><input type="range" id="p_tiles" min="2" max="16" step="1" value="6"><output></output></div>
-    <div class="row"><label>Entrauschen</label><input type="range" id="p_dn" min="0" max="3" step="0.1" value="0.8"><output></output></div>
-    <div class="row"><label>Schärfen</label><input type="range" id="p_sh" min="0" max="2" step="0.05" value="0.5"><output></output></div>
+    <div class="row"><label>Entrauschen</label><input type="range" id="p_dn" min="0" max="3" step="0.1" value="0"><output></output></div>
+    <div class="row"><label>Schärfen</label><input type="range" id="p_sh" min="0" max="2" step="0.05" value="0"><output></output></div>
     <div class="row"><label>Schärferadius</label><input type="range" id="p_shR" min="0.5" max="6" step="0.1" value="2"><output></output></div>
     </div>
     <div class="sub">Mehrstufig weiterarbeiten (optional)</div>
@@ -241,7 +242,8 @@ function enhance(gray,w,h,m,p){
     L=out;
   }
   if(p.dn>0)L=blurF(L,w,h,p.dn);
-  const [lo,hi]=maskedPercentiles(L,mm,p.lo,p.hi);
+  const [plo,phi]=maskedPercentiles(L,mm,p.lo,p.hi);
+  const k=(p.st==null?100:p.st)/100,lo=plo*k,hi=phi*k+255*(1-k); // st=0: keine Spreizung (Bild bleibt gleich)
   let u=new Uint8ClampedArray(N);const sc=1/(hi-lo),g=1/p.gamma;
   for(let i=0;i<N;i++){let t=(L[i]-lo)*sc;t=t<0?0:t>1?1:t;u[i]=Math.pow(t,g)*255;}
   if(p.cl>0)u=clahe(u,w,h,mm,p.tiles,p.cl);
@@ -323,7 +325,7 @@ function buildMask(){
 
 /* ---------------- Verarbeitung ---------------- */
 let procTimer=null;
-function params(){const p={};['flat','flatR','lo','hi','gamma','cl','tiles','dn','sh','shR'].forEach(k=>p[k]=parseFloat($('p_'+k).value));return p;}
+function params(){const p={};['flat','flatR','st','lo','hi','gamma','cl','tiles','dn','sh','shR'].forEach(k=>p[k]=parseFloat($('p_'+k).value));return p;}
 function compose(u){
   // u: aufbereitete Helligkeit (oder null = Original). Ergebnis: Canvas inkl. Hintergrund-Absetzung
   const W=S.W,H=S.H,N=W*H,m=S.maskSoft,src=S.baseRGB,mode=$('bgMode').value,color=$('keepColor').checked;
@@ -382,7 +384,7 @@ function recomputeSource(){
   for(const st of S.stages)src=Float32Array.from(enhance(src,S.W,S.H,b,st));
   S.srcGray=src;
 }
-const NEUTRAL={flat:0,flatR:8,lo:0,hi:0,gamma:1,cl:0,tiles:6,dn:0,sh:0,shR:2};
+const NEUTRAL={flat:0,flatR:8,st:0,lo:0.5,hi:0.5,gamma:1,cl:0,tiles:6,dn:0,sh:0,shR:2};
 function setParams(p){for(const k in p){const el=$('p_'+k);if(!el)continue;el.value=p[k];el.nextElementSibling.textContent=el.value;}}
 function updState(){
   const on=S.active,n=S.stages.length,el=$('stateInfo');
@@ -419,14 +421,16 @@ function resetImage(){
 function downsample(src,w,h,f){const w2=Math.floor(w/f),h2=Math.floor(h/f),o=new Float32Array(w2*h2);
   for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){let s=0;for(let j=0;j<f;j++){const r=(y*f+j)*w+x*f;for(let i=0;i<f;i++)s+=src[r+i];}o[y*w2+x]=s/(f*f);}
   return {a:o,w:w2,h:h2};}
-function scoreOf(u,w,h,inner,m){
+function scoreOf(u,w,h,inner,m,ref){
   // Struktur (Lagen-/Schmelzgrenzen, makroskopisch) vs. Feinkorn-Rauschen vs. Clipping
   const f=Float32Array.from(u),b1=blurF(f,w,h,1),b2=blurF(f,w,h,2.5),b3=blurF(f,w,h,9);
   const D=new Float32Array(w*h);let noise=0,n=0,clip=0,nm=0;
   for(let i=0;i<w*h;i++){if(m[i]>0.5){nm++;if(u[i]<=2||u[i]>=253)clip++;}if(!inner[i])continue;D[i]=Math.abs(b2[i]-b3[i]);noise+=Math.abs(f[i]-b1[i]);n++;}
   if(!n)return -1e9;
   const [,p]=maskedPercentiles(D,inner,0,5);
-  return p-0.9*(noise/n)-250*(clip/Math.max(nm,1));
+  let dev=0;if(ref){for(let i=0;i<w*h;i++)if(inner[i])dev+=Math.abs(u[i]-ref[i]);dev/=n;}
+  // Abzug für Abweichung vom Ausgangsbild: nur so viel Bearbeitung wie sinnvoll
+  return p-0.9*(noise/n)-250*(clip/Math.max(nm,1))-0.3*dev;
 }
 async function autoTune(fromCurrent){
   if(!S.base){return;}
@@ -441,10 +445,10 @@ async function autoTune(fromCurrent){
   let m=S.maskSoft?downsample(S.maskSoft,S.W,S.H,f).a:new Float32Array(w*h).fill(1);
   const bin=new Float32Array(w*h);for(let i=0;i<w*h;i++)bin[i]=m[i]>0.5?1:0;
   const er=blurF(bin,w,h,4),inner=new Uint8Array(w*h);for(let i=0;i<w*h;i++)inner[i]=er[i]>0.98?1:0;
-  const p=fromCurrent?Object.assign({},NEUTRAL):params();
-  const evalP=q=>{const qq=Object.assign({},q,{dn:q.dn*sc,shR:Math.max(0.5,q.shR*sc)});return scoreOf(enhance(g.a,w,h,bin,qq),w,h,inner,bin);};
-  let best=fromCurrent?p:Object.assign({},p,{lo:0.5,hi:0.5}),bs=evalP(best);
+  const evalP=q=>{const qq=Object.assign({},q,{dn:q.dn*sc,shR:Math.max(0.5,q.shR*sc)});return scoreOf(enhance(g.a,w,h,bin,qq),w,h,inner,bin,g.a);};
+  let best=Object.assign({},NEUTRAL),bs=evalP(best);
   const stages=[
+    [['st',[0,25,50,75,100]]],
     [['flat',[0,40,70,100]],['flatR',[4,8,15,25]]],
     [['cl',[0,1,1.5,2,3,4]],['tiles',[4,6,8]]],
     [['gamma',[0.8,0.9,1,1.15,1.3]]],
@@ -455,7 +459,7 @@ async function autoTune(fromCurrent){
     for(const a of v1)for(const b of v2){const q=Object.assign({},best);q[k1]=a;if(k2)q[k2]=b;const s2=evalP(q);if(s2>bs){bs=s2;best=q;}}
     await new Promise(r=>setTimeout(r,0));
   }
-  for(const k of ['flat','flatR','lo','hi','gamma','cl','tiles','dn','sh','shR']){const el=$('p_'+k);el.value=best[k];el.nextElementSibling.textContent=el.value;}
+  for(const k of ['flat','flatR','st','lo','hi','gamma','cl','tiles','dn','sh','shR']){const el=$('p_'+k);el.value=best[k];el.nextElementSibling.textContent=el.value;}
   $('busy').textContent='rechnet …';
   activate();process(true);toast(fromCurrent?`Auto auf Zwischenstand ${S.stages.length} angewendet – „Lösen“ nimmt das zurück.`:'Auto ab Original angewendet – bei Bedarf von Hand nachregeln.');
 }
@@ -855,8 +859,8 @@ function applyProject(d){
     rebuildRotated();rebuildBase();
     S.mask=d.mask||[];S.maskClosed=!!d.maskClosed;S.ann=d.ann||[];S.scale=d.scale||null;updCalib();
     buildMask();
-    S.stages=d.stages||[];S.active=!!d.active;recomputeSource();
-    if(d.params)setParams(d.params);
+    S.stages=(d.stages||[]).map(q=>Object.assign({st:100},q));S.active=!!d.active;recomputeSource();
+    if(d.params)setParams(Object.assign({st:100},d.params));
     S.hist=[];process(true);setMode('select');fit();
     toast('Projekt geladen: '+(d.image.name||''));
   });

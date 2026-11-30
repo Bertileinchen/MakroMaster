@@ -31,7 +31,8 @@ Voraussetzung: Windows 10/11 mit *Microsoft Edge WebView2 Runtime*
    dazwischen folgt die Kontur automatisch der Probenkante (Live-Wire). Nach dem
    Schließen wird der Hintergrund sofort abgesetzt (abgedunkelt, schwarz, grau,
    weiß oder gar nicht).
-4. **Aufbereitung** – ausgeschaltet zeigt das Programm das Originalfoto.
+4. **Aufbereitung** – ausgeschaltet zeigt das Programm das Originalfoto. Alle
+   Regler starten neutral: Einschalten allein ändert das Bild nicht.
    „Aufbereitung einschalten“ aktiviert die Regler. `Auto ab Original` sucht die
    beste Einstellung vom unbearbeiteten Foto aus; `Auto auf aktuellem Ergebnis`
    fixiert den aktuellen Stand und optimiert darauf weiter.
