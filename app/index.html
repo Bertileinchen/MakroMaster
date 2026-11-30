@@ -40,12 +40,13 @@ button:disabled{opacity:.45;cursor:default}
 #busy{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);padding:5px 10px;border-radius:5px;display:none}
 .chk{display:flex;gap:6px;align-items:center;margin:5px 0}
 .chk input{margin:0}
-#sliders.off{opacity:.4;pointer-events:none}
+#sliders.off .row{opacity:.4;pointer-events:none}
 .state{background:#15171a;border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:5px;padding:6px 8px;margin:6px 0;font-size:12.5px}
 .state.on{border-left-color:var(--acc)}
 .switch{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:600}
 .switch input{width:18px;height:18px;margin:0}
 .sub{font-weight:600;margin:10px 0 2px;color:var(--txt)}
+.sub.grp{font-weight:700;margin:12px 0 3px;padding-bottom:2px;border-bottom:1px solid var(--line)}
 kbd{background:#2b3036;border:1px solid #3a4048;border-radius:3px;padding:0 4px;font-size:11px}
 </style>
 </head>
@@ -84,16 +85,16 @@ kbd{background:#2b3036;border:1px solid #3a4048;border-radius:3px;padding:0 4px;
     <div class="btns"><button id="btnDefaults" title="Nur die Regler auf neutral stellen – Schalter und fixierte Zwischenstände bleiben">Regler neutral</button><button id="btnReset" title="Aufbereitung aus, Zwischenstände verwerfen, Regler neutral – zurück zum Originalfoto">Alles zurücksetzen</button></div>
     <div class="chk"><input type="checkbox" id="keepColor" checked><label for="keepColor">Farbe behalten (sonst Graustufen)</label></div>
     <div id="sliders" class="off">
-      <div class="sub" style="font-weight:400;color:var(--dim)">Grundkorrektur</div>
+      <div class="sub grp">Grundkorrektur</div>
     <div class="row"><label>Beleuchtungsausgleich</label><input type="range" id="p_flat" min="0" max="100" step="1" value="0"><output></output></div>
     <div class="row"><label>Ausgleichsradius %</label><input type="range" id="p_flatR" min="2" max="40" step="1" value="8"><output></output></div>
     <div class="row"><label>Tonwertspreizung %</label><input type="range" id="p_st" min="0" max="100" step="1" value="0"><output></output></div>
     <div class="row"><label>Schwarzpunkt %</label><input type="range" id="p_lo" min="0" max="10" step="0.1" value="0.5"><output></output></div>
     <div class="row"><label>Weißpunkt %</label><input type="range" id="p_hi" min="0" max="10" step="0.1" value="0.5"><output></output></div>
-      <div class="sub" style="font-weight:400;color:var(--dim)">Grenzen hervorheben (sparsam)</div>
+      <div class="sub grp">Grenzen hervorheben (sparsam)</div>
     <div class="row"><label>Lokaler Kontrast</label><input type="range" id="p_cl" min="0" max="8" step="0.1" value="0"><output></output></div>
     <div class="row"><label>Kacheln</label><input type="range" id="p_tiles" min="2" max="16" step="1" value="6"><output></output></div>
-      <div class="sub" style="font-weight:400;color:var(--dim)">Feinschliff</div>
+      <div class="sub grp">Feinschliff</div>
     <div class="row"><label>Gamma</label><input type="range" id="p_gamma" min="0.5" max="2" step="0.05" value="1"><output></output></div>
     <div class="row"><label>Entrauschen</label><input type="range" id="p_dn" min="0" max="3" step="0.1" value="0"><output></output></div>
     <div class="row"><label>Schärfen</label><input type="range" id="p_sh" min="0" max="2" step="0.05" value="0"><output></output></div>
